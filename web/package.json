@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "npm run prepare-content && next build --webpack",
+    "build": "npm run prepare-content && NEXT_PUBLIC_SITE_URL=https://archbishopvalokeke.org next build --webpack",
     "prepare-content": "CONTENT_SETUP=true NODE_ENV=development DISABLE_PAYLOAD_HMR=true tsx --tsconfig tsconfig.json src/prepare-content.ts",
     "start": "next start",
     "lint": "eslint",

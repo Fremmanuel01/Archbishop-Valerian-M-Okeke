@@ -31,6 +31,14 @@ function notConfiguredError(): FormState {
   };
 }
 
+// Record why an email was refused, without anyone's address or message.
+function logSendFailure(form: string, err: unknown): void {
+  const reason = err instanceof Error ? err.message : String(err);
+  console.error(
+    `[connect] ${form} send failed: ${reason.replace(/[^\s"'<>(]+@[^\s"'<>)]+/g, "[address]")}`,
+  );
+}
+
 function contactRecipient(): string | null {
   return process.env.CONTACT_TO ?? null;
 }
@@ -113,7 +121,8 @@ export async function submitContact(
       message:
         "Your message has been received. A confirmation has been sent to your email; the Chancery will respond as soon as possible.",
     };
-  } catch {
+  } catch (err) {
+    logSendFailure("contact", err);
     return {
       status: "error",
       message: "We could not send your message. Please try again in a few minutes.",
@@ -157,7 +166,8 @@ export async function submitPrayerRequest(
       message:
         "Your intention has been received and will be remembered at the cathedral altar. A confirmation is on its way to your inbox.",
     };
-  } catch {
+  } catch (err) {
+    logSendFailure("prayer", err);
     return {
       status: "error",
       message: "We could not deliver your intention. Please try again shortly.",

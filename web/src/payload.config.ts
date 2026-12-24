@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
@@ -19,16 +18,14 @@ import { AppointmentBookings } from "./payload/collections/AppointmentBookings";
 import { NewsletterEditions } from "./payload/collections/NewsletterEditions";
 import { Homepage } from "./payload/globals/Homepage";
 import { Programme } from "./payload/globals/Programme";
-import { CONTENT_DB_FILE, MEDIA_DIR, SECRET_FILE } from "./storage-paths";
+import { readSiteSecret } from "./site-secret";
+import { CONTENT_DB_FILE, MEDIA_DIR } from "./storage-paths";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const payloadSecret = (() => {
-  const value = process.env.PAYLOAD_SECRET;
+  const value = readSiteSecret();
   if (value) return value;
-  if (fs.existsSync(SECRET_FILE)) {
-    return fs.readFileSync(SECRET_FILE, "utf8").trim();
-  }
   if (process.env.NODE_ENV === "production") {
     throw new Error(
       "PAYLOAD_SECRET is not set and prepare-content has not made a secret file",

@@ -13,3 +13,7 @@ export const CONTENT_DIR =
 export const CONTENT_DB_FILE = path.join(CONTENT_DIR, "content.db");
 
 export const MEDIA_DIR = path.join(CONTENT_DIR, "media");
+
+// Signs staff sessions when PAYLOAD_SECRET is not set. Made on the server by
+// prepare-content, so nobody has to handle it.
+export const SECRET_FILE = path.join(CONTENT_DIR, "payload-secret");

@@ -6,13 +6,20 @@
  * Run through `npm run prepare-content`, which sets the variables it needs.
  * A later change to the collections needs a proper migration.
  */
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { getPayload } from "payload";
 import { PROGRAMME_ENTRIES } from "./data/pastoral-programme";
-import { CONTENT_DB_FILE, MEDIA_DIR } from "./storage-paths";
+import { CONTENT_DB_FILE, MEDIA_DIR, SECRET_FILE } from "./storage-paths";
 
 async function main() {
   fs.mkdirSync(MEDIA_DIR, { recursive: true });
+
+  if (!process.env.PAYLOAD_SECRET && !fs.existsSync(SECRET_FILE)) {
+    fs.writeFileSync(SECRET_FILE, randomBytes(32).toString("hex"), {
+      mode: 0o600,
+    });
+  }
 
   if (fs.existsSync(CONTENT_DB_FILE)) {
     console.log("[content] existing content file kept as it is");

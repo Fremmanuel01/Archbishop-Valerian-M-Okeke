@@ -6,6 +6,7 @@ import {
   slugify,
 } from "@/lib/cms";
 import { getSentEditions } from "@/lib/newsletter-archive";
+import { getRecentEvents } from "@/lib/recent-events";
 import { SITE_URL } from "@/lib/site";
 
 const BASE = SITE_URL;
@@ -39,11 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.7,
   }));
 
-  const [letters, homilies, messages, editions] = await Promise.all([
+  const [letters, homilies, messages, editions, events] = await Promise.all([
     getPastoralLetters(),
     getHomilies(),
     getMessages(),
     getSentEditions().catch(() => []),
+    getRecentEvents(),
   ]);
 
   const letterEntries: MetadataRoute.Sitemap = letters.map((letter) => ({
@@ -78,8 +80,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
+  const eventEntries: MetadataRoute.Sitemap = events.map((event) => ({
+    url: `${BASE}${event.href}`,
+    lastModified: new Date(event.date),
+    changeFrequency: "yearly",
+    priority: 0.5,
+  }));
+
   return [
     ...staticEntries,
+    ...eventEntries,
     ...letterEntries,
     ...homilyEntries,
     ...messageEntries,

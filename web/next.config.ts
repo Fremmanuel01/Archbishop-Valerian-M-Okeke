@@ -17,6 +17,16 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // The SQLite driver loads its native binary by a computed name, which
+  // Next's file tracing cannot see.
+  outputFileTracingIncludes: {
+    "**/*": [
+      "./node_modules/@libsql/**/*",
+      "./node_modules/libsql/**/*",
+      "./node_modules/@neon-rs/**/*",
+      "./node_modules/detect-libc/**/*",
+    ],
+  },
   turbopack: {
     root: rootDir,
   },

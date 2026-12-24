@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack",
+    "build": "npm run prepare-content && next build --webpack",
+    "prepare-content": "CONTENT_SETUP=true NODE_ENV=development DISABLE_PAYLOAD_HMR=true tsx --tsconfig tsconfig.json src/prepare-content.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
@@ -23,6 +24,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.95.1",
     "@payloadcms/db-postgres": "^3.82.1",
+    "@payloadcms/db-sqlite": "3.82.1",
     "@payloadcms/next": "^3.82.1",
     "@payloadcms/richtext-lexical": "^3.82.1",
     "@payloadcms/storage-vercel-blob": "^3.82.1",

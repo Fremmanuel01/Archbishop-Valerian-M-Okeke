@@ -39,6 +39,12 @@ const nextConfig: NextConfig = {
         hostname: "*.public.blob.vercel-storage.com",
         pathname: "/**",
       },
+      // Photographs from the Archbishop's Facebook page (Recent Events).
+      {
+        protocol: "https",
+        hostname: "*.fbcdn.net",
+        pathname: "/**",
+      },
     ],
     qualities: [70, 75, 92],
   },

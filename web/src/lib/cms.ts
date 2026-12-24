@@ -1,3 +1,5 @@
+import { CHRISTMAS_2026 } from "@/data/christmas-2026";
+
 const API = "https://peachpuff-tiger-996145.hostingersite.com/api";
 
 export type PastoralLetter = {
@@ -76,9 +78,18 @@ export const getHomilies = () => safeList<Homily>("/homilies");
 export const getHomily = (id: number | string) =>
   get<Homily>(`/homilies/${id}`);
 
-export const getWritings = () => safeList<Writing>("/writings");
-export const getWriting = (id: number | string) =>
-  get<Writing>(`/writings/${id}`);
+export const getWritings = async (): Promise<Writing[]> => {
+  const all = await safeList<Writing>("/writings");
+  // Until the Office publishes its own 2026 Christmas message, carry the
+  // final text with the site so the homepage and the Messages list agree.
+  return all.some((w) => w.occasion === CHRISTMAS_2026.occasion)
+    ? all
+    : [CHRISTMAS_2026, ...all];
+};
+export const getWriting = async (id: number | string): Promise<Writing> =>
+  Number(id) === CHRISTMAS_2026.id
+    ? CHRISTMAS_2026
+    : get<Writing>(`/writings/${id}`);
 
 export async function getMessages(): Promise<Writing[]> {
   const all = await getWritings();

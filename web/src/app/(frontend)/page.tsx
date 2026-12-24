@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/home/hero";
 import { DailyReflection } from "@/components/home/daily-reflection";
+import { ChristmasMessage } from "@/components/home/christmas-message";
 import { FeaturedLetter } from "@/components/home/featured-letter";
 import { PastoralDiary } from "@/components/home/pastoral-diary";
+import { RecentEvents } from "@/components/home/recent-events";
 import { PastoralMotion } from "@/components/home/pastoral-motion";
 import { PullQuote } from "@/components/home/pull-quote";
 import { SiteFooter } from "@/components/home/site-footer";
@@ -25,8 +27,10 @@ export default function HomePage() {
       <main id="main">
         <Hero />
         <DailyReflection />
+        <ChristmasMessage />
         <FeaturedLetter />
         <PastoralDiary />
+        <RecentEvents />
         <PastoralMotion />
         <PullQuote />
       </main>

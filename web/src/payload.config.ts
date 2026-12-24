@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildConfig } from "payload";
-import { postgresAdapter } from "@payloadcms/db-postgres";
+import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import sharp from "sharp";
@@ -18,6 +18,7 @@ import { AppointmentBookings } from "./payload/collections/AppointmentBookings";
 import { NewsletterEditions } from "./payload/collections/NewsletterEditions";
 import { Homepage } from "./payload/globals/Homepage";
 import { Programme } from "./payload/globals/Programme";
+import { CONTENT_DB_FILE, MEDIA_DIR } from "./storage-paths";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -42,7 +43,12 @@ export default buildConfig({
   editor: lexicalEditor(),
   collections: [
     Users,
-    Media,
+    // Without a Blob token, uploads are kept beside the content file so they
+    // survive rebuilds.
+    {
+      ...Media,
+      upload: { mimeTypes: ["image/*"], staticDir: MEDIA_DIR },
+    },
     DiaryEntries,
     PastoralVisits,
     GalleryImages,
@@ -56,19 +62,17 @@ export default buildConfig({
   secret: payloadSecret,
   typescript: {
     outputFile: path.resolve(dirname, "payload-types.ts"),
+    autoGenerate: process.env.CONTENT_SETUP !== "true",
   },
-  db: postgresAdapter({
-    pool: {
-      connectionString:
-        process.env.DATABASE_URL_UNPOOLED ??
-        process.env.POSTGRES_URL_NON_POOLING ??
-        process.env.DATABASE_URL ??
-        process.env.POSTGRES_URL,
+  // Content lives in a file on the hosting account, outside the build folder,
+  // so there is no external database quota. `npm run prepare-content` creates
+  // it on the first build and leaves it alone afterwards.
+  db: sqliteAdapter({
+    // The override lets prepare-content build the file under a draft name.
+    client: {
+      url: `file:${process.env.CONTENT_DB_DRAFT ?? CONTENT_DB_FILE}`,
     },
-    // TODO(phase 8): switch to managed migrations (`payload migrate:create`,
-    // `payload migrate`) once the schema settles. Until then, push the schema
-    // directly so the first production boot can create its own tables.
-    push: true,
+    busyTimeout: 10000,
   }),
   plugins: [
     vercelBlobStorage({

@@ -12,7 +12,7 @@ function AnimatedText({
   className?: string;
 }) {
   return (
-    <span className={className} aria-label={text}>
+    <span className={`whitespace-nowrap ${className}`} aria-label={text}>
       {text.split("").map((char, i) => (
         <span
           key={`${char}-${i}`}

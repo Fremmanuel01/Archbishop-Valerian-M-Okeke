@@ -81,6 +81,18 @@ describe("selectEvents", () => {
     expect(written.paragraphs).toEqual([text]);
   });
 
+  it("does not end a sentence at an abbreviation such as St.", () => {
+    const text = "Good people met at St. Peter's today for a sample gathering. More words follow.";
+    const [e] = selectEvents([post("a", 1, text)]);
+    expect(e.title).toBe("Good people met at St. Peter's today for a sample gathering");
+    expect(e.paragraphs).toEqual(["More words follow."]);
+
+    const long = "Many people came to see the new church of St. Peter in the sample town. ".repeat(12).trim();
+    const [l] = selectEvents([post("a", 1, `Sample opening words for a test post. ${long}`)]);
+    expect(l.paragraphs.join(" ")).toBe(long);
+    expect(l.paragraphs.some((p) => p.endsWith("St."))).toBe(false);
+  });
+
   it("gives each event an address that leads back to its post", () => {
     const [e] = selectEvents([post("185_123456789012345", 1, WORDS)]);
     expect(e.href).toBe("/events/123456789012345-test-visit-to-a-sample-parish-today");

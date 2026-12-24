@@ -9,9 +9,12 @@ const ABBREVIATION = "(?:St|Sts|SS|Rev|Fr|Msgr|Dr|Mt|Sr|Bro|Most Rev|Very Rev)\\
 const WORD = `(?:${ABBREVIATION}|(?:\\p{Lu}\\.){2,}|\\p{Lu}[\\p{L}\\p{N}’'-]*)`;
 const JOIN = "(?:,? (?:(?:of|the|and|in|at|for) ){0,2}|, )";
 const NAME = `${WORD}(?:${JOIN}${WORD})*`;
+// A place needs more than one word: "the Parish" alone does not say which.
+const FULL_NAME = `${WORD}${JOIN}${NAME}`;
 const HONOURED = "(?:Blessed|Saint|St\\.|Bishop|Archbishop|Cardinal|Pope|Rev\\. Fr\\.|Fr\\.|Msgr\\.)";
 
-const VISIT = new RegExp(`[Pp]astoral [Vv]isit(?:ation)? (?:to|at|of) (?:the )?(${NAME})`, "u");
+const VISIT = new RegExp(`[Pp]astoral [Vv]isit(?:ation)? (?:to|at|of) (?:the )?(${FULL_NAME})`, "u");
+const VISITED = new RegExp(`\\b(?:I|[Ww]e|His Grace)(?: today)? visited (?:the )?(${FULL_NAME})`, "u");
 const ANNIVERSARY = new RegExp(
   `(\\d+(?:st|nd|rd|th)|[Ss]ilver|[Gg]olden|[Dd]iamond|[Cc]entenary) ([Aa]nniversary|[Jj]ubilee) of (his|her|the )?((?: ?\\p{Ll}+){0,4}?)(?: of (?:the |our )?)?(${NAME})?(?=[ .,;:!?]|$)`,
   "u",
@@ -20,7 +23,7 @@ const CEREMONY = new RegExp(
   `((?:[Pp]riestly |[Dd]iaconate |[Ee]piscopal )?[Oo]rdination|[Dd]edication|[Cc]onsecration|[Bb]lessing|[Cc]ommissioning|[Ii]nauguration|[Ii]nstallation|[Ff]uneral(?: Mass)?|[Rr]equiem Mass|[Ff]east|[Ss]olemnity|[Mm]emorial) of (?:the |our )?((?:\\p{Ll}+ ){0,3}?${NAME})`,
   "u",
 );
-const GIFT = new RegExp(`[Tt]hank (?:the )?(?:Almighty )?God for the gift of (?:the )?(${NAME})`, "u");
+const GIFT = new RegExp(`[Tt]hank (?:the )?(?:Almighty )?God(?: today)?,? for the gift of (?:the )?(${FULL_NAME})`, "u");
 
 const HOLY = /^(?:God|Almighty|Lord|Christ|Jesus|Him|His|Heaven)\b/;
 const SMALL = new Set(["of", "the", "and", "in", "at", "for", "to", "a", "his", "her"]);
@@ -39,6 +42,9 @@ export function findOccasion(text: string): string | null {
 
   const visit = flat.match(VISIT);
   if (visit) return headline(`Pastoral Visit to ${visit[1]}`);
+
+  const visited = flat.match(VISITED);
+  if (visited) return headline(`Visit to ${visited[1]}`);
 
   const anniversary = flat.match(ANNIVERSARY);
   if (anniversary) {

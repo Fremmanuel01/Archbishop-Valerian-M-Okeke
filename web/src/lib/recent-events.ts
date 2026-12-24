@@ -60,12 +60,17 @@ function tidy(text: string): string {
     .trim();
 }
 
+// "St. Mary's" is not the end of a sentence.
+const NOT_ABBREVIATED = "(?<!\\b(?:Sts?|SS|Rev|Revd|Fr|Msgr|Dr|Mt|Sr|Bro|Mr|Mrs|Prof|Hon|Engr|No)\\.)";
+const FIRST_SENTENCE = new RegExp(`^.{12,}?[.!?]${NOT_ABBREVIATED}(?=\\s)`);
+const SENTENCE_BREAK = new RegExp(`(?<=[a-z\\d)’”"][.!?])${NOT_ABBREVIATED}\\s+(?=[A-Z“"])`);
+
 /** Break a very long paragraph after a sentence, so it reads easily. No words change. */
 function breakUp(paragraph: string): string[] {
   if (paragraph.length <= LONG_PARAGRAPH) return [paragraph];
   const out: string[] = [];
   let current = "";
-  for (const sentence of paragraph.split(/(?<=[a-z\d)’”"][.!?])\s+(?=[A-Z“"])/)) {
+  for (const sentence of paragraph.split(SENTENCE_BREAK)) {
     current = current ? `${current} ${sentence}` : sentence;
     if (current.length >= SHORT_PARAGRAPH) {
       out.push(current);
@@ -105,7 +110,7 @@ export function toEvent(post: GraphPost): RecentEvent | null {
   // named in the post. Failing both, it is the post's opening sentence, which is
   // then left out of the text (unless it had to be shortened).
   const occasion = article?.title ?? findOccasion(text);
-  const sentence = lines[0].match(/^.{12,}?[.!?](?=\s)/)?.[0] ?? lines[0];
+  const sentence = lines[0].match(FIRST_SENTENCE)?.[0] ?? lines[0];
   const opening = sentence.replace(/[.:]$/, "");
   const title = occasion ?? clip(opening, 95);
   const rest = [lines[0].slice(sentence.length).trim(), ...lines.slice(1)].filter(Boolean);

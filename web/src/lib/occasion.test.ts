@@ -28,6 +28,14 @@ describe("findOccasion", () => {
       "We thank God for the gift of Holy Rosary Specialist Hospital and Maternity, Waterside. We also thank God for all the staff.",
       "Thanksgiving for Holy Rosary Specialist Hospital and Maternity, Waterside",
     ],
+    [
+      "We thank God today, for the gift of St. Charles Borromeo Specialist Hospital, Onitsha, as the year draws to an end.",
+      "Thanksgiving for St. Charles Borromeo Specialist Hospital, Onitsha",
+    ],
+    [
+      "In continuation of our Hospital Pastoral Visitations, we today visited St. Martin’s Specialist Hospital, Ugwuagba-Obosi and offered a Holy Mass.",
+      "Visit to St. Martin’s Specialist Hospital, Ugwuagba-Obosi",
+    ],
   ])("names the occasion: %s", (text, heading) => {
     expect(findOccasion(text)).toBe(heading);
   });
@@ -35,6 +43,7 @@ describe("findOccasion", () => {
   it.each([
     "We serve a faithful God, who can never fail in His promises and plans for us.",
     "May the blessing of God Almighty come down on you and your families.",
+    "I thank the good people for their reception on my pastoral visit to the Parish today.",
     "We thank God for the gift of life and for His mercies.",
   ])("does not make one up: %s", (text) => {
     expect(findOccasion(text)).toBeNull();
